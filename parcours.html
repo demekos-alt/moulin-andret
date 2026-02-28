@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parcours — La Roseraie du Moulin</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+
+      <nav class="nav">
+        <a class="navbtn" href="index.html">Accueil</a>
+      </nav>
+
+      <h1>Parcours</h1>
+
+      <img class="heroimg" src="img/plan.png" alt="Plan de la roseraie">
+
+      <p class="small">Astuce : si vous n’avez pas encore téléchargé le guide, revenez à l’accueil et appuyez sur “Télécharger l'audio guide (offline)”.</p>
+
+    <h2>Étapes</h2>
+<div class="grid">
+  <a class="pbtn" data-point="01" href="point-01.html"><span class="icon">🎧</span> 1 — Départ</a>
+  <a class="pbtn" data-point="02" href="point-02.html"><span class="icon">🎧</span> 2 — Les rosiers botaniques</a>
+  <a class="pbtn" data-point="03" href="point-03.html"><span class="icon">🎧</span> 3 — La jachère fleurie</a>
+  <a class="pbtn" data-point="04" href="point-04.html"><span class="icon">🎧</span> 4 — Les orchidées champêtres</a>
+  <a class="pbtn" data-point="05" href="point-05.html"><span class="icon">🎧</span> 5 — Les Gogottes</a>
+  <a class="pbtn" data-point="06" href="point-06.html"><span class="icon">🎧</span> 6 — Le jardin de Juliette</a>
+  <a class="pbtn" data-point="07" href="point-07.html"><span class="icon">🎧</span> 7 — Les abeilles</a>
+  <a class="pbtn" data-point="08" href="point-08.html"><span class="icon">🎧</span> 8 — Les rosiers jaunes citron</a>
+  <a class="pbtn" data-point="09" href="point-09.html"><span class="icon">🎧</span> 9 — Les rosiers anglais</a>
+  <a class="pbtn" data-point="10" href="point-10.html"><span class="icon">🎧</span> 10 — Les rosiers lianes</a>
+</div>
+
+    </div>
+  </div>
+
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+
+  // Marque les points déjà écoutés
+  for (let i = 1; i <= 10; i++) {
+    const id = String(i).padStart(2, '0');
+    if (localStorage.getItem(`heard_${id}`) === '1') {
+      const el = document.querySelector(`[data-point="${id}"]`);
+      if (el) el.classList.add('done');
+    }
+  }
+</script>
+</body>
+</html>

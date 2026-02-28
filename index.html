@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Visite du jardin du Moulin d'Andret — Audioguide</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+      <img class="heroimg" src="img/jardin.jpg" alt="Le jardin du Moulin d'Andret">
+
+      <h1>Visite du jardin du Moulin d'Andret</h1>
+      <p>Scannez, téléchargez l’audio guide, puis profitez du parcours même si le réseau est faible.</p>
+
+      <button id="downloadBtn" class="btn btn-primary">1-Télécharger l'audio guide (offline)</button>
+      <a id="parcoursBtn" class="btn btn-secondary" href="parcours.html">2-Accéder au parcours</a>
+
+      <p class="small">Conseil : lancez le téléchargement près de l’entrée (là où la connexion est la meilleure).</p>
+      <div id="status" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    // Enregistre le Service Worker (offline)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    const statusEl = document.getElementById('status');
+    const parcoursBtn = document.getElementById('parcoursBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    function setParcoursReadyUI() {
+      parcoursBtn.classList.remove('btn-secondary');
+      parcoursBtn.classList.add('btn-ready');
+      // On garde le texte "Accéder au parcours"
+    }
+
+    function setDownloadingUI() {
+      downloadBtn.disabled = true;
+      downloadBtn.style.opacity = "0.9";
+      downloadBtn.innerHTML = `<span class="loader"></span>Téléchargement…`;
+    }
+
+    function resetDownloadUI() {
+      downloadBtn.disabled = false;
+      downloadBtn.style.opacity = "1";
+      downloadBtn.textContent = "Télécharger l'audio guide (offline)";
+    }
+
+    // ✅ Liste des fichiers à pré-télécharger (offline)
+    const FILES_TO_PREFETCH = [
+      'index.html',
+      'parcours.html',
+      'style.css',
+      'manifest.webmanifest',
+      'img/plan.png',
+      'img/jardin.jpg',
+      'point-01.html',
+      'point-02.html',
+      'point-03.html',
+      'point-04.html',
+      'point-05.html',
+      'point-06.html',
+      'point-07.html',
+      'point-08.html',
+      'point-09.html',
+      'point-10.html',
+      'audio/01-depart.mp3',
+      'audio/02-rosiers-botaniques.mp3',
+      'audio/03-jachere-fleurie.mp3',
+      'audio/04-orchidees-champetres.mp3',
+      'audio/05-gogottes.mp3',
+      'audio/06-jardin-de-juliette.mp3',
+      'audio/07-abeilles.mp3',
+      'audio/08-rosiers-jaunes-citron.mp3',
+      'audio/09-rosiers-anglais.mp3',
+      'audio/10-rosiers-lianes.mp3'
+    ];
+
+    async function prefetchAll() {
+      let okCount = 0;
+
+      for (let i = 0; i < FILES_TO_PREFETCH.length; i++) {
+        const url = FILES_TO_PREFETCH[i];
+        statusEl.textContent = `Téléchargement… ${i + 1}/${FILES_TO_PREFETCH.length}`;
+
+        try {
+          // fetch force le téléchargement ; le SW les mettra en cache si actif
+          const res = await fetch(url, { cache: 'reload' });
+          if (res.ok) okCount++;
+        } catch (e) {
+          // réseau faible : on continue sans bloquer
+        }
+      }
+      return okCount;
+    }
+
+    downloadBtn.addEventListener('click', async () => {
+      setDownloadingUI();
+      statusEl.textContent = "Téléchargement en cours…";
+
+      const okCount = await prefetchAll();
+      resetDownloadUI();
+
+      // Si au moins 70% des fichiers passent, on considère que c'est OK
+      const threshold = Math.floor(FILES_TO_PREFETCH.length * 0.7);
+
+      if (okCount >= threshold) {
+        localStorage.setItem('guideReady', '1');
+        statusEl.textContent = "✅ Audio guide téléchargé. Vous pouvez commencer la visite.";
+        setParcoursReadyUI();
+      } else {
+        statusEl.textContent = "⚠️ Téléchargement incomplet. Réessayez près d’une meilleure connexion.";
+      }
+    });
+
+    // Au chargement : si déjà téléchargé, on garde le bouton vert
+    window.addEventListener('load', () => {
+      if (localStorage.getItem('guideReady') === '1') {
+        setParcoursReadyUI();
+        statusEl.textContent = "✅ Audio guide déjà téléchargé.";
+      }
+    });
+  </script>
+</body>
+</html>

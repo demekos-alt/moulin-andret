@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Point 9 — Les rosiers anglais</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <nav class="nav">
+        <a class="navbtn" href="index.html">Accueil</a>
+      </nav>
+
+      <h1>Point 9 — Les rosiers anglais</h1>
+      <p class="small">Appuyez sur lecture pour lancer l’audio.</p>
+
+      <audio class="audio" controls preload="metadata">
+        <source src="audio/09-rosiers-anglais.mp3" type="audio/mpeg">
+      </audio>
+
+      <div class="bottomnav">
+        <a href="point-08.html">← Précédent</a>
+        <a class="primary" href="parcours.html">Plan</a>
+        <a href="point-10.html">Suivant →</a>
+      </div>
+    </div>
+  </div>
+  <script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+
+  const POINT_ID = '09';
+  const audioEl = document.querySelector('audio');
+
+  audioEl.addEventListener('play', () => {
+    localStorage.setItem(`heard_${POINT_ID}`, '1');
+  });
+</script>
+</body>
+</html>
